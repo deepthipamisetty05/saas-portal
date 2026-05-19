@@ -1,0 +1,41 @@
+<div style="padding:32px 24px;font-family:system-ui,sans-serif;background:#f0f2f5;min-height:100vh">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+    <h2 style="color:#1e293b;margin:0">👥 Tenant Users</h2>
+    <a routerLink="/dashboard" style="color:#1e40af;text-decoration:none;font-size:14px">← Back to Dashboard</a>
+  </div>
+
+  <div *ngIf="loading" style="text-align:center;padding:40px;color:#6b7280">Loading users...</div>
+  <div *ngIf="error" style="background:#fee2e2;color:#dc2626;border-radius:8px;padding:16px">{{error}}</div>
+
+  <div *ngIf="!loading && !error" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06)">
+    <div style="display:grid;grid-template-columns:1fr 1fr 160px 80px;padding:12px 16px;background:#f8fafc;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase">
+      <div>Name</div><div>Email</div><div>Role</div><div>Status</div>
+    </div>
+    <div *ngFor="let user of users" style="display:grid;grid-template-columns:1fr 1fr 160px 80px;padding:14px 16px;border-top:1px solid #f3f4f6;align-items:center;font-size:14px">
+      <div style="color:#1e293b;font-weight:500">{{user.firstName}} {{user.lastName}}</div>
+      <div style="color:#6b7280">{{user.email}}</div>
+      <div>
+        <select *ngIf="authService.hasRole('ROLE_SUPER_ADMIN') || authService.hasRole('ROLE_TENANT_ADMIN')"
+          (change)="updateRole(user.id, $any($event.target).value)"
+          [value]="user.roles?.[0]"
+          style="padding:4px 8px;border-radius:6px;border:1px solid #e5e7eb;font-size:12px;cursor:pointer">
+          <option value="ROLE_TENANT_ADMIN">Tenant Admin</option>
+          <option value="ROLE_MANAGER">Manager</option>
+          <option value="ROLE_USER">User</option>
+          <option value="ROLE_VIEWER">Viewer</option>
+        </select>
+        <span *ngIf="!authService.hasRole('ROLE_SUPER_ADMIN') && !authService.hasRole('ROLE_TENANT_ADMIN')"
+          style="background:#eff6ff;color:#1e40af;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:600">
+          {{user.roles?.[0]?.replace('ROLE_','')}}
+        </span>
+      </div>
+      <div>
+        <span [style.background]="user.active ? '#dcfce7' : '#fee2e2'"
+          [style.color]="user.active ? '#16a34a' : '#dc2626'"
+          style="border-radius:20px;padding:2px 10px;font-size:11px;font-weight:600">
+          {{user.active ? 'Active' : 'Inactive'}}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>

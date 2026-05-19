@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: saas-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - saas_mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: saas_portal
+
+  backend:
+    build: ./backend
+    container_name: saas-backend
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/saas_portal
+      JWT_SECRET: ${JWT_SECRET:-mysupersecretjwtkey1234567890abcdef}
+    depends_on:
+      - mongodb
+
+  frontend:
+    build: ./frontend
+    container_name: saas-frontend
+    ports:
+      - "3001:80"
+    depends_on:
+      - backend
+
+volumes:
+  saas_mongo_data:

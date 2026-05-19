@@ -1,0 +1,72 @@
+<div style="min-height:100vh;background:#f0f2f5;font-family:system-ui,sans-serif">
+  <!-- Navbar -->
+  <nav style="background:#1e40af;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;color:#fff">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span style="font-size:24px">🏢</span>
+      <div>
+        <div style="font-weight:700;font-size:18px">SaaS Portal</div>
+        <div style="font-size:12px;opacity:0.8">Tenant: {{user?.tenantName}}</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px">
+      <a routerLink="/users" style="color:#93c5fd;text-decoration:none;font-size:14px">👥 Users</a>
+      <span style="font-size:14px;opacity:0.9">{{user?.firstName}} {{user?.lastName}}</span>
+      <span style="background:rgba(255,255,255,0.15);border-radius:20px;padding:3px 10px;font-size:11px">
+        {{user?.roles?.[0]?.replace('ROLE_','')}}
+      </span>
+      <button (click)="authService.logout()"
+        style="background:rgba(255,255,255,0.15);color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px">
+        Logout
+      </button>
+    </div>
+  </nav>
+
+  <!-- Content -->
+  <div style="padding:32px 24px">
+    <h2 style="color:#1e293b;margin-bottom:24px">Welcome back, {{user?.firstName}}! 👋</h2>
+
+    <!-- Stats Cards -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:32px">
+      <div style="background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,0.06)">
+        <div style="font-size:32px;font-weight:700;color:#1e40af">{{stats.tenants}}</div>
+        <div style="color:#6b7280;font-size:14px;margin-top:4px">Active Tenants</div>
+      </div>
+      <div style="background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,0.06)">
+        <div style="font-size:32px;font-weight:700;color:#16a34a">✓</div>
+        <div style="color:#6b7280;font-size:14px;margin-top:4px">JWT Auth Active</div>
+      </div>
+      <div style="background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,0.06)">
+        <div style="font-size:32px;font-weight:700;color:#8b5cf6">RBAC</div>
+        <div style="color:#6b7280;font-size:14px;margin-top:4px">Role: {{user?.roles?.[0]?.replace('ROLE_','')}}</div>
+      </div>
+    </div>
+
+    <!-- Role permissions table -->
+    <div style="background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,0.06)">
+      <h3 style="margin:0 0 16px;color:#1e293b">Your Permissions</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:14px">
+        <thead>
+          <tr style="background:#f8fafc">
+            <th style="padding:10px 14px;text-align:left;color:#6b7280;font-size:12px;text-transform:uppercase">Permission</th>
+            <th style="padding:10px 14px;text-align:center;color:#6b7280;font-size:12px;text-transform:uppercase">Access</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of [
+            ['View Dashboard', true],
+            ['Manage Users', authService.hasRole('ROLE_SUPER_ADMIN') || authService.hasRole('ROLE_TENANT_ADMIN')],
+            ['Manage Tenants', authService.hasRole('ROLE_SUPER_ADMIN')],
+            ['View Reports', authService.hasRole('ROLE_SUPER_ADMIN') || authService.hasRole('ROLE_MANAGER')],
+            ['System Settings', authService.hasRole('ROLE_SUPER_ADMIN')]
+          ]" style="border-top:1px solid #f3f4f6">
+            <td style="padding:12px 14px;color:#374151">{{p[0]}}</td>
+            <td style="padding:12px 14px;text-align:center">
+              <span *ngIf="p[1]" style="color:#16a34a;font-size:18px">✓</span>
+              <span *ngIf="!p[1]" style="color:#d1d5db;font-size:18px">✗</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
